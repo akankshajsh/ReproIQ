@@ -11,7 +11,8 @@ Choose **Use example** in the web app or enter the following report, then select
 
 > I got a duplicate charge while paying for my items
 
-In a sample run, ShopLab committed a $24.99 payment before checkout received confirmation. The request timed out, and checkout retried it. The retry created a second charge, bringing the total to $49.98.
+- **Investigation result:** The partial logs showed a payment timeout. The agent hypothesized that the first payment went through before checkout received confirmation and that the retry created a second charge. The logs alone did not confirm both charges.
+- **Experiment result:** A sandbox run reproduced the failure: checkout completed, but two $24.99 charges totaled $49.98. With the proposed patch, the same run completed with one $24.99 charge.
 
 The proposed change in [ShopLab/src/payments.py](ShopLab/src/payments.py) reuses the first charge on subsequent attempts within the same checkout.
 
@@ -26,7 +27,9 @@ The proposed change in [ShopLab/src/payments.py](ShopLab/src/payments.py) reuses
 | Total charged | $49.98 | $24.99 |
 | Checkout completed | Yes | Yes |
 
-The UI shows **What went wrong**, **Recommended fix**, and the verification outcome. Select **Download patch** to review the diff locally. This example demonstrates one possible cause in the simulator. A real payment integration would also need to handle retries across separate requests.
+**Final output:** `POST /api/incidents` returns JSON with `experiment_results`. The investigation result stays internal to the workflow. The UI uses the experiment findings to show **What went wrong**, the **Recommended fix**, and whether the patch passed verification. When a diff is available, select **Download patch** to review it locally.
+
+This example demonstrates one possible cause in the simulator. A real payment integration would also need to handle retries across separate requests.
 
 ## Architecture
 
@@ -37,6 +40,55 @@ The diagram shows the broader design. The [current graph](src/graph.py) runs one
 1. The [investigation agent](src/agents/investigation.py) searches partial synthetic logs and reads relevant source files. It ranks hypotheses and records missing evidence.
 2. The [experiment agent](src/agents/experiment.py) tests up to three hypotheses in confidence order. It compares the predicted failures with ShopLab’s business checks.
 3. For a validated failure, [patch verification](src/agents/findings.py) applies a predefined ShopLab edit to a temporary copy and reruns the workflow. The UI reports whether the checks passed.
+
+### Agent output models
+
+**Investigation agent:** Writes the Pydantic [`InvestigationResult`](src/state/state.py#L16) to `investigation_result` in the workflow state.
+
+```text
+InvestigationResult
+  affected_workflows: list[str]
+  hypotheses: list[Hypothesis]
+    hypothesis_id: str
+    description: str
+    workflow: str
+    supporting_evidence: list[str]
+    triggering_conditions: list[str]
+    confidence: "High" | "Medium" | "Low"
+    suggested_experiment: str
+    expected_result: str
+  missing_evidence: list[str]
+  status: "READY_FOR_EXPERIMENT" | "INSUFFICIENT_EVIDENCE"
+```
+
+**Experiment agent:** The [experiment node](src/agents/experiment.py#L128) returns dictionaries, not a Pydantic result model. `?` marks fields that are present only when the corresponding step produces them.
+
+```text
+Experiment node output
+  failure_reproduced: bool
+  experiment_results: list[dict]
+    hypothesis_id: str
+    confidence: "High" | "Medium" | "Low"
+    workflow: str
+    expected_result: str
+    expected_failed_checks?: list[str]
+    config?: dict                  # Sandbox settings
+    result?: dict                  # Workflow-specific outcome
+    checks?: dict[str, bool]
+    events?: list[dict]
+    failed_checks?: list[str]
+    validated: bool                # Actual and predicted failed checks match
+    error?: str
+    summary?: dict                 # Added when the predicted failure is reproduced
+      problem: str
+      fix: str
+      verified: bool
+      file?: str
+      patch?: str
+      verification?: str
+```
+
+The [API](src/api/api.py#L12) returns only `{"experiment_results": [...]}`. Both `investigation_result` and `failure_reproduced` stay in the workflow state.
 
 ## Tech stack
 
