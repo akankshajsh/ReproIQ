@@ -12,7 +12,8 @@ def main():
     execute.add_argument("--config", default="{}", help="JSON object of overrides")
     args = parser.parse_args()
     if args.command == "describe":
-        print(json.dumps({k: v[1] for k, v in WORKFLOWS.items()}, indent=2))
+        print(json.dumps({k: {"settings": v[1], "checks": sorted(run(k)["checks"])}
+                          for k, v in WORKFLOWS.items()}, indent=2))
         return 0
     try:
         result = run(args.workflow, json.loads(args.config))

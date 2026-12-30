@@ -2,6 +2,7 @@
 from .payments import checkout
 from .catalog import price_update
 from .inventory import place_order
+from .external import InventoryService, OrderStore, PaymentProvider, PriceDatabase
 
 WORKFLOWS = {
     "checkout": (checkout, {"max_attempts": 1, "timeout_ms": 2000,
@@ -29,15 +30,31 @@ def run(workflow, overrides=None):
     events = []
     def emit(service, event, **fields):
         events.append({"seq": len(events) + 1, "service": service, "event": event, **fields})
-    result = fn(cfg, emit)
-    # Evaluate simple, developer-specified business invariants, not LLM judgments.
     if workflow == "checkout":
-        checks = {"at_most_one_charge": result["charge_count"] <= 1,
-                  "completed_checkout": result["completed"]}
+        systems = {"provider": PaymentProvider(emit, cfg["first_response_delay_ms"], cfg["timeout_ms"])}
     elif workflow == "price_update":
-        checks = {"price_consistent": result["stored_price_cents"] == result["displayed_price_cents"]}
+        systems = {"database": PriceDatabase(emit, {"SKU-42": 5000})}
     else:
-        checks = {"stock_consistent": result["final_stock"] ==
-                  result["initial_stock"] - int(result["order_created"])}
+        systems = {"inventory": InventoryService(emit, {"SKU-7": 10}),
+                   "orders": OrderStore(emit, cfg["fail_order_write"])}
+    result = fn(dict(cfg), emit, **systems)
+    result = dict(result) if isinstance(result, dict) else {}
+    # Evaluate simple, developer-specified business invariants, not LLM judgments.
+    # Outcomes come from the external systems' records, not from values the workflow reports.
+    if workflow == "checkout":
+        ledger = systems["provider"]._ledger
+        result.update(charge_count=len(ledger), charged_cents=sum(c["amount_cents"] for c in ledger))
+        checks = {"at_most_one_charge": len(ledger) <= 1,
+                  "completed_checkout": result.get("completed") is True}
+    elif workflow == "price_update":
+        database = systems["database"]
+        result["stored_price_cents"] = database._prices["SKU-42"]
+        checks = {"price_consistent": database._writes > 0 and
+                  result["stored_price_cents"] == result.get("displayed_price_cents")}
+    else:
+        created = bool(systems["orders"]._orders)
+        result.update(initial_stock=10, final_stock=systems["inventory"]._stock["SKU-7"],
+                      order_created=created)
+        checks = {"stock_consistent": result["final_stock"] == 10 - int(created)}
     return {"workflow": workflow, "config": cfg, "result": result,
             "checks": checks, "events": events}

@@ -6,10 +6,13 @@ from langchain_core.rate_limiters import InMemoryRateLimiter
 
 load_dotenv(override=True)
 
-# Each hypothesis uses one planning call. Verification uses only the sandbox.
-MAX_MODEL_CALLS = 7
+# Each round investigates, then experiments. If nothing reproduces, investigation reruns
+# with the results. The first reproduced failure gets up to MAX_FIX_ATTEMPTS fix proposals.
+MAX_ROUNDS = 2
 INVESTIGATION_CALL_LIMIT = 4
-MAX_EXPERIMENTS = min(3, MAX_MODEL_CALLS - INVESTIGATION_CALL_LIMIT)
+EXPERIMENT_CALL_LIMIT = 5
+MAX_FIX_ATTEMPTS = 2
+MAX_MODEL_CALLS = MAX_ROUNDS * (INVESTIGATION_CALL_LIMIT + EXPERIMENT_CALL_LIMIT) + MAX_FIX_ATTEMPTS
 
 model_options = {"model": "gpt-4o", "max_retries": 0, "timeout": 45}
 if os.getenv("OPENROUTER_API_KEY") and not os.getenv("OPENAI_API_KEY"):

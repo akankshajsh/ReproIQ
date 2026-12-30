@@ -16,7 +16,7 @@ def reproAndFix(incident_summary: str, repository: str = "ShopLab") -> dict:
         "repository": repository
     })
 
-    return {"experiment_results": result["experiment_results"]}
+    return {"experiment_results": result.get("experiment_results", [])}
 
 
 def app(environ, start_response):

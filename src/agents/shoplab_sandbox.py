@@ -1,5 +1,6 @@
 """Run ShopLab commands with a deny-by-default macOS sandbox."""
 
+from functools import lru_cache
 import json
 from pathlib import Path
 import subprocess
@@ -42,6 +43,21 @@ def _run(repo: Path, *args: str) -> dict:
 
 def describe_workflows() -> dict:
     return _run(SHOPLAB, "describe")
+
+
+@lru_cache(maxsize=1)
+def workflow_catalog() -> dict:
+    """Return each workflow's default settings and business checks, as reported by ShopLab."""
+    catalog = describe_workflows()
+    if not isinstance(catalog, dict):
+        raise ValueError("Unexpected ShopLab workflow description")
+    for entry in catalog.values():
+        if (not isinstance(entry, dict) or not isinstance(entry.get("settings"), dict)
+                or any(type(v) not in (bool, int) for v in entry["settings"].values())
+                or not isinstance(entry.get("checks"), list)
+                or not all(isinstance(c, str) for c in entry["checks"])):
+            raise ValueError("Invalid ShopLab workflow description")
+    return catalog
 
 
 def simulate(workflow: str, config: dict, *, repo: Path = SHOPLAB) -> dict:
