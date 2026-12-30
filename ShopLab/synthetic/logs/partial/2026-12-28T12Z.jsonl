@@ -1,0 +1,3 @@
+{"timestamp": "2026-12-28T12:00:00.020+00:00", "workflow": "price_update", "seq": 2, "level": "INFO", "service": "catalog", "event": "price.updated", "sku": "SKU-42", "price_cents": 4200}
+{"timestamp": "2026-12-28T12:00:00.040+00:00", "workflow": "price_update", "seq": 4, "level": "INFO", "service": "storefront", "event": "price.displayed", "sku": "SKU-42", "price_cents": 5000}
+{"timestamp": "2026-12-28T12:00:00.060+00:00", "workflow": "price_update", "seq": 6, "level": "ERROR", "service": "engine", "event": "check.failed", "check": "price_consistent"}

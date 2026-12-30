@@ -1,0 +1,41 @@
+# Local environment and credential files
+.env
+.env.*
+*.env
+.envrc
+.netrc
+.npmrc
+.pypirc
+.aws/
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+credentials*.json
+service-account*.json
+service_account*.json
+secrets.*
+.secrets/
+
+# Local runtime data and incident exports
+/experiment_results/
+*-incident.json
+*.log
+*.sqlite*
+*.db
+*.patch
+
+# Dependencies, caches and build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+dist/
+.DS_Store
+.vscode/settings.json

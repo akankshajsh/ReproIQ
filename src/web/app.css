@@ -1,0 +1,127 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #201e35;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: radial-gradient(ellipse at 50% 15%, #eeebff, transparent 65%), #f7f8fc;
+  min-height: 100vh;
+}
+header, .brand, .repository, .row, footer, button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header, .row, footer { justify-content: space-between; }
+header {
+  background: white;
+  border-bottom: 1px solid #e5e4ef;
+  padding: 18px 5%;
+}
+.brand { font-size: 21px; letter-spacing: -.8px; font-weight: 750; }
+.repository { color: #494760; font-size: 14px; font-weight: 550; }
+.repository svg, button svg, .signal {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  width: 18px;
+}
+main { max-width: 784px; margin: auto; padding: clamp(30px, 9vh, 100px) 16px; }
+form {
+  --pad: clamp(20px, 5vw, 40px);
+  background: white;
+  border: 1px solid #dfdeed;
+  border-radius: 20px;
+  box-shadow: 0 16px 50px #3025630d, 0 2px 6px #30256306;
+  overflow: hidden;
+}
+.intro { position: relative; padding: var(--pad) var(--pad) 0; }
+.signal {
+  position: absolute;
+  right: 0;
+  top: 20px;
+  width: 30%;
+  color: #8665ec;
+  background: radial-gradient(#dbd4fa 1px, transparent 1px) center / 10px 10px;
+  mask-image: linear-gradient(90deg, transparent, black 35%, black 70%, transparent);
+}
+.signal circle { fill: white; stroke-width: 3; }
+h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.2; letter-spacing: -1.2px; margin: 0; }
+p { color: #64647b; margin: 8px 0 0; }
+.fields { padding: 30px var(--pad); }
+.row { min-height: 26px; flex-wrap: wrap; }
+label { font-size: 15px; font-weight: 650; }
+textarea {
+  display: block;
+  margin: 10px 0 8px;
+  width: 100%;
+
+  border: 1px solid #c9c9dc;
+  border-radius: 10px;
+  padding: 16px;
+  color: inherit;
+  font: inherit;
+}
+textarea { resize: vertical; min-height: 150px; }
+.repository { min-width: 0; }
+.repository span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.repository svg, .brand { flex-shrink: 0; }
+textarea::placeholder { color: #77778c; }
+textarea:focus, button:focus-visible { outline: 3px solid #dcd4ff; border-color: #7454dd; }
+.hint, footer { font-size: 13px; color: #696980; }
+footer { padding: 22px var(--pad); background: #fafafe; border-top: 1px solid #ecebf4; }
+button {
+  font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+  justify-content: center;
+  border: 0;
+  border-radius: 9px;
+  padding: 14px 20px;
+  color: white;
+  background: #6441da;
+}
+button:disabled { background: #8574b9; cursor: not-allowed; }
+button[type=submit]:enabled:hover { background: #5130bf; }
+.example { color: #6040ca; background: transparent; padding: 4px 0; font-size: 13px; }
+.example:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  .signal { display: none; }
+  .repository, .example { font-size: 12px; }
+  .brand { font-size: 18px; }
+  .brand, .repository { gap: 5px; }
+  .row { gap: 4px; }
+  footer { flex-direction: column-reverse; }
+  button[type=submit] { width: 100%; }
+}
+.example:disabled { background: transparent; color: #77778c; }
+.finding {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #f6f5fe;
+  overflow-wrap: anywhere;
+}
+.finding h2 { margin: 0; font-size: 17px; }
+.finding p { color: #46435d; margin-top: 5px; }
+.finding p + h2 { margin-top: 18px; }
+.finding .verification {
+  border-top: 1px solid #dcd8ef;
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 14px;
+}
+.patch-header { margin-top: 16px; font-size: 13px; }
+.patch-header a { color: #5130bf; font-weight: 600; }
+.patch {
+  background: #202037;
+  color: #dedff1;
+  border-radius: 8px;
+  padding: 12px 0;
+  overflow-x: auto;
+  font: 13px/1.7 ui-monospace, monospace;
+}
+.patch span { display: block; padding: 0 12px; width: max-content; min-width: 100%; }
+.patch .added { color: #bcffdb; background: #18413c; }
+.patch .removed { color: #ffd2dc; background: #512c41; }
+.patch .location { color: #bbb5fa; }

@@ -1,0 +1,4 @@
+{"timestamp": "2026-12-28T10:00:00.010+00:00", "workflow": "checkout", "seq": 1, "level": "INFO", "service": "orders", "event": "payment.request", "attempt": 1, "order_id": "ORD-101"}
+{"timestamp": "2026-12-28T10:00:02.030+00:00", "workflow": "checkout", "seq": 3, "level": "WARN", "service": "orders", "event": "payment.timeout", "attempt": 1}
+{"timestamp": "2026-12-28T10:00:02.060+00:00", "workflow": "checkout", "seq": 6, "level": "INFO", "service": "orders", "event": "checkout.completed", "order_id": "ORD-101"}
+{"timestamp": "2026-12-28T10:00:02.080+00:00", "workflow": "checkout", "seq": 8, "level": "ERROR", "service": "engine", "event": "check.failed", "check": "at_most_one_charge"}

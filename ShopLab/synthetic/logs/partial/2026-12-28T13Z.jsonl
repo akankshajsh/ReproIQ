@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-28T13:00:00.020+00:00", "workflow": "place_order", "seq": 2, "level": "ERROR", "service": "orders", "event": "order.write_failed", "code": "TEMP_UNAVAILABLE"}
+{"timestamp": "2026-12-28T13:00:00.040+00:00", "workflow": "place_order", "seq": 4, "level": "ERROR", "service": "engine", "event": "check.failed", "check": "stock_consistent"}
